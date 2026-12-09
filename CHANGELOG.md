@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.6](https://github.com/compliance-framework/plugin-k8s/compare/v0.2.5...v0.2.6) (2026-12-09)
+
+
+### Bug Fixes
+
+* **deps:** update aws-sdk-go-v2 monorepo ([#57](https://github.com/compliance-framework/plugin-k8s/issues/57)) ([80100f9](https://github.com/compliance-framework/plugin-k8s/commit/80100f97b6b21c0b5a9328ae391742ca83476d4f))
+* **deps:** update aws-sdk-go-v2 monorepo ([#61](https://github.com/compliance-framework/plugin-k8s/issues/61)) ([8b339be](https://github.com/compliance-framework/plugin-k8s/commit/8b339bea98b4e417b70a9cafe1ec22c8875d8f11))
+* **deps:** update aws-sdk-go-v2 monorepo ([#63](https://github.com/compliance-framework/plugin-k8s/issues/63)) ([7832679](https://github.com/compliance-framework/plugin-k8s/commit/783267996b6ab0bed997f87f5179ac41a3f067c6))
+* **deps:** update kubernetes monorepo to v0.37.3 ([#58](https://github.com/compliance-framework/plugin-k8s/issues/58)) ([4fea322](https://github.com/compliance-framework/plugin-k8s/commit/4fea32208c153345750e91de0abbf56b591dd3c9))
+
 ## [0.2.5](https://github.com/compliance-framework/plugin-k8s/compare/v0.2.4...v0.2.5) (2026-12-02)
 
 
