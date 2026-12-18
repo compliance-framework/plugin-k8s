@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.2.6](https://github.com/compliance-framework/plugin-k8s/compare/v0.2.5...v0.2.6) (2026-12-18)
+
+
+### Bug Fixes
+
+* **deps:** update all non-major dependencies ([#59](https://github.com/compliance-framework/plugin-k8s/issues/59)) ([232c30e](https://github.com/compliance-framework/plugin-k8s/commit/232c30efec4b2073e27756df407234b72dbe4441))
+* **deps:** update aws-sdk-go-v2 monorepo ([#57](https://github.com/compliance-framework/plugin-k8s/issues/57)) ([80100f9](https://github.com/compliance-framework/plugin-k8s/commit/80100f97b6b21c0b5a9328ae391742ca83476d4f))
+* **deps:** update aws-sdk-go-v2 monorepo ([#61](https://github.com/compliance-framework/plugin-k8s/issues/61)) ([8b339be](https://github.com/compliance-framework/plugin-k8s/commit/8b339bea98b4e417b70a9cafe1ec22c8875d8f11))
+* **deps:** update aws-sdk-go-v2 monorepo ([#63](https://github.com/compliance-framework/plugin-k8s/issues/63)) ([7832679](https://github.com/compliance-framework/plugin-k8s/commit/783267996b6ab0bed997f87f5179ac41a3f067c6))
+* **deps:** update aws-sdk-go-v2 monorepo ([#66](https://github.com/compliance-framework/plugin-k8s/issues/66)) ([6f7844c](https://github.com/compliance-framework/plugin-k8s/commit/6f7844cfcbff6855be6704a92dba11df8e52ba05))
+* **deps:** update aws-sdk-go-v2 monorepo ([#69](https://github.com/compliance-framework/plugin-k8s/issues/69)) ([72ec620](https://github.com/compliance-framework/plugin-k8s/commit/72ec620e4ccb329a998f6b487e5ce90b1480b25f))
+* **deps:** update kubernetes monorepo to v0.37.3 ([#58](https://github.com/compliance-framework/plugin-k8s/issues/58)) ([4fea322](https://github.com/compliance-framework/plugin-k8s/commit/4fea32208c153345750e91de0abbf56b591dd3c9))
+* **deps:** update kubernetes monorepo to v0.37.4 ([#67](https://github.com/compliance-framework/plugin-k8s/issues/67)) ([738edaf](https://github.com/compliance-framework/plugin-k8s/commit/738edafa9d2ab0449a7027bab042bede08e11aee))
+* **deps:** update module github.com/aws/aws-sdk-go-v2/config to v1.33.26 ([#65](https://github.com/compliance-framework/plugin-k8s/issues/65)) ([b29300f](https://github.com/compliance-framework/plugin-k8s/commit/b29300f4998ea81e03605774123e6240325796a0))
+* **deps:** update security fixes (gomod) [security] ([#64](https://github.com/compliance-framework/plugin-k8s/issues/64)) ([e9545e9](https://github.com/compliance-framework/plugin-k8s/commit/e9545e93aa0a999cb61a38c1c77673c06d6629b2))
+
 ## [0.2.5](https://github.com/compliance-framework/plugin-k8s/compare/v0.2.4...v0.2.5) (2026-12-02)
 
 
