@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.2.6](https://github.com/compliance-framework/plugin-k8s/compare/v0.2.5...v0.2.6) (2026-12-25)
+
+
+### Bug Fixes
+
+* **deps:** bump agent to v0.10.0 ([#71](https://github.com/compliance-framework/plugin-k8s/issues/71)) ([6fd28c6](https://github.com/compliance-framework/plugin-k8s/commit/6fd28c66c6a3691c46e0e2b5cb982d4f31853fe2))
+* **deps:** update all non-major dependencies ([#59](https://github.com/compliance-framework/plugin-k8s/issues/59)) ([232c30e](https://github.com/compliance-framework/plugin-k8s/commit/232c30efec4b2073e27756df407234b72dbe4441))
+* **deps:** update all non-major dependencies ([#74](https://github.com/compliance-framework/plugin-k8s/issues/74)) ([640989a](https://github.com/compliance-framework/plugin-k8s/commit/640989af73ed205ba0cb1d4661294df1f27de1d0))
+* **deps:** update aws-sdk-go-v2 monorepo ([#57](https://github.com/compliance-framework/plugin-k8s/issues/57)) ([80100f9](https://github.com/compliance-framework/plugin-k8s/commit/80100f97b6b21c0b5a9328ae391742ca83476d4f))
+* **deps:** update aws-sdk-go-v2 monorepo ([#61](https://github.com/compliance-framework/plugin-k8s/issues/61)) ([8b339be](https://github.com/compliance-framework/plugin-k8s/commit/8b339bea98b4e417b70a9cafe1ec22c8875d8f11))
+* **deps:** update aws-sdk-go-v2 monorepo ([#63](https://github.com/compliance-framework/plugin-k8s/issues/63)) ([7832679](https://github.com/compliance-framework/plugin-k8s/commit/783267996b6ab0bed997f87f5179ac41a3f067c6))
+* **deps:** update aws-sdk-go-v2 monorepo ([#66](https://github.com/compliance-framework/plugin-k8s/issues/66)) ([6f7844c](https://github.com/compliance-framework/plugin-k8s/commit/6f7844cfcbff6855be6704a92dba11df8e52ba05))
+* **deps:** update aws-sdk-go-v2 monorepo ([#69](https://github.com/compliance-framework/plugin-k8s/issues/69)) ([72ec620](https://github.com/compliance-framework/plugin-k8s/commit/72ec620e4ccb329a998f6b487e5ce90b1480b25f))
+* **deps:** update kubernetes monorepo to v0.37.3 ([#58](https://github.com/compliance-framework/plugin-k8s/issues/58)) ([4fea322](https://github.com/compliance-framework/plugin-k8s/commit/4fea32208c153345750e91de0abbf56b591dd3c9))
+* **deps:** update kubernetes monorepo to v0.37.4 ([#67](https://github.com/compliance-framework/plugin-k8s/issues/67)) ([738edaf](https://github.com/compliance-framework/plugin-k8s/commit/738edafa9d2ab0449a7027bab042bede08e11aee))
+* **deps:** update kubernetes monorepo to v0.38.0 ([#75](https://github.com/compliance-framework/plugin-k8s/issues/75)) ([0fec648](https://github.com/compliance-framework/plugin-k8s/commit/0fec6480389ae03a5939b7da28d23679c57b50f2))
+* **deps:** update module github.com/aws/aws-sdk-go-v2/config to v1.33.26 ([#65](https://github.com/compliance-framework/plugin-k8s/issues/65)) ([b29300f](https://github.com/compliance-framework/plugin-k8s/commit/b29300f4998ea81e03605774123e6240325796a0))
+* **deps:** update module github.com/aws/smithy-go to v1.30.0 ([#70](https://github.com/compliance-framework/plugin-k8s/issues/70)) ([0cc316b](https://github.com/compliance-framework/plugin-k8s/commit/0cc316b1ec53a8882ac52331ef6709402c0769b8))
+* **deps:** update module github.com/aws/smithy-go to v1.31.0 ([#73](https://github.com/compliance-framework/plugin-k8s/issues/73)) ([818c8d8](https://github.com/compliance-framework/plugin-k8s/commit/818c8d82db3733dc0782464b023dad702727c37b))
+* **deps:** update module github.com/aws/smithy-go to v1.31.2 ([#76](https://github.com/compliance-framework/plugin-k8s/issues/76)) ([7a0a8bd](https://github.com/compliance-framework/plugin-k8s/commit/7a0a8bdf88b0f7d676c1b903f8ac73e992fa6f71))
+* **deps:** update security fixes (gomod) [security] ([#64](https://github.com/compliance-framework/plugin-k8s/issues/64)) ([e9545e9](https://github.com/compliance-framework/plugin-k8s/commit/e9545e93aa0a999cb61a38c1c77673c06d6629b2))
+
 ## [0.2.5](https://github.com/compliance-framework/plugin-k8s/compare/v0.2.4...v0.2.5) (2026-12-02)
 
 
