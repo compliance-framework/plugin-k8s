@@ -1,0 +1,2 @@
+lisa-design:
+A cluster that cannot be read is one item: refusing one type drops the whole cluster, as before, and the run ends with an error. Its resources are null in input.fleet, so that policies skip. integration/go.mod replaces ../emulator on purpose. EKS is not tested, because the harness cannot imitate AWS.
