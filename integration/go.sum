@@ -70,8 +70,8 @@ github.com/compliance-framework/agent v0.10.0 h1:s6X+cqrl9xD+bMyrb3DaqdFQzz3rk+l
 github.com/compliance-framework/agent v0.10.0/go.mod h1:Ek2WOFD+eGRJ+Whksp3wS5Bdbza7vWWFCbsGF5Ibx3w=
 github.com/compliance-framework/api v0.23.0 h1:z4GWgIOWoTxiDCbviqeYvETZBPBOxYUp4WqtO94eIZw=
 github.com/compliance-framework/api v0.23.0/go.mod h1:VBDwsmpvguPVLEjkvYsL479PFyog8t5Y61dn/BO/buA=
-github.com/compliance-framework/ccf-plugin-harness v0.3.1-0.20261231110643-9324ccf2fd56 h1:WWd4qvQnnFV/GOLYYiokyQquCuwhWHwUBtHzIb2ZuDg=
-github.com/compliance-framework/ccf-plugin-harness v0.3.1-0.20261231110643-9324ccf2fd56/go.mod h1:myvbygml0sI29VkzpPJRBoJ6FFCsbw3+bW/yUAVHOo8=
+github.com/compliance-framework/ccf-plugin-harness v0.4.0 h1:W3EgzQO0heOKBu4Ipqy7sm9ED+CmxKSSPEIQmqrBpi8=
+github.com/compliance-framework/ccf-plugin-harness v0.4.0/go.mod h1:myvbygml0sI29VkzpPJRBoJ6FFCsbw3+bW/yUAVHOo8=
 github.com/containerd/errdefs v1.0.0 h1:tg5yIfIlQIrxYtu9ajqY42W3lpS19XqdxRQeEwYG8PI=
 github.com/containerd/errdefs v1.0.0/go.mod h1:+YBYIdtsnF4Iw6nWZhJcqGSg/dwvV7tyJ/kCkyJ2k+M=
 github.com/containerd/errdefs/pkg v0.3.0 h1:9IKJ06FvyNlexW690DXuQNx2KA2cUJXx151Xdx3ZPPE=

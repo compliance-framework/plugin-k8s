@@ -6,7 +6,7 @@ toolchain go1.27.5
 
 require (
 	github.com/compliance-framework/agent v0.10.0
-	github.com/compliance-framework/ccf-plugin-harness v0.3.1-0.20261231110643-9324ccf2fd56
+	github.com/compliance-framework/ccf-plugin-harness v0.4.0
 	github.com/compliance-framework/plugin-k8s/emulator v0.0.0
 	github.com/hashicorp/go-hclog v1.6.3
 	github.com/hashicorp/go-plugin v1.8.0

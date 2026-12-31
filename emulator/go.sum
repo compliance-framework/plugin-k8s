@@ -6,8 +6,8 @@ github.com/bradleyfalzon/ghinstallation/v2 v2.19.0 h1:KQfD+43pRw9NUJhGycGrFr9vF1
 github.com/bradleyfalzon/ghinstallation/v2 v2.19.0/go.mod h1:fe5ECIhCdEnxwLiBlNTxx9CP455wt42BELnlDVMvaAA=
 github.com/bufbuild/protocompile v0.14.1 h1:iA73zAf/fyljNjQKwYzUHD6AD4R8KMasmwa/FBatYVw=
 github.com/bufbuild/protocompile v0.14.1/go.mod h1:ppVdAIhbr2H8asPk6k4pY7t9zB1OU5DoEw9xY/FUi1c=
-github.com/compliance-framework/ccf-plugin-harness v0.3.1-0.20261231110643-9324ccf2fd56 h1:WWd4qvQnnFV/GOLYYiokyQquCuwhWHwUBtHzIb2ZuDg=
-github.com/compliance-framework/ccf-plugin-harness v0.3.1-0.20261231110643-9324ccf2fd56/go.mod h1:myvbygml0sI29VkzpPJRBoJ6FFCsbw3+bW/yUAVHOo8=
+github.com/compliance-framework/ccf-plugin-harness v0.4.0 h1:W3EgzQO0heOKBu4Ipqy7sm9ED+CmxKSSPEIQmqrBpi8=
+github.com/compliance-framework/ccf-plugin-harness v0.4.0/go.mod h1:myvbygml0sI29VkzpPJRBoJ6FFCsbw3+bW/yUAVHOo8=
 github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc h1:U9qPSI2PIWSS1VwoXQT9A3Wy9MM3WgvqSxFWenqJduM=
 github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/dgryski/trifles v0.0.0-20230903005119-f50d829f2e54 h1:SG7nF6SRlWhcT7cNTs5R6Hk4V2lcmLz2NsG2VnInyNo=
