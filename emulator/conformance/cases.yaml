@@ -1,0 +1,72 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: ConformanceCases
+operations:
+  getCoreAPIVersions:
+    expect: { resource: versions, key: APIVersions }
+  getAPIVersions:
+    expect: { resource: group, at: /groups }
+  getCoreV1APIResources:
+    expect: { resource: core_type, at: /resources }
+  getAppsV1APIResources:
+    expect: { resource: apps_type, at: /resources }
+  listCoreV1Node:
+    expect: { resource: node }
+    paginate: { pageSize: 2, repeat: 5, resource: node }
+    unchecked: &unused
+      allowWatchBookmarks: It is for a watch, which the emulator does not have
+      pretty: It changes the white space of the answer only
+      resourceVersion: The emulator holds one state, so every version of a list is the same
+      resourceVersionMatch: It says how to take resourceVersion
+      sendInitialEvents: It is for a watch
+      shardSelector: The plugin does not send it, and the emulator refuses it
+      timeoutSeconds: It limits how long the server takes
+      watch: The plugin does not watch, and the emulator answers with the list
+  listCoreV1Namespace:
+    expect: { resource: namespace }
+    paginate: { pageSize: 2, repeat: 5, resource: namespace }
+    unchecked: *unused
+  listCoreV1PodForAllNamespaces:
+    expect: { resource: pod }
+    paginate: { pageSize: 2, repeat: 5, resource: pod }
+    unchecked: *unused
+  listCoreV1NamespacedPod:
+    params: { namespace: shop }
+    expect: { resource: pod, parent: shop }
+    paginate: { pageSize: 2, repeat: 5, resource: pod }
+    unchecked: *unused
+  listCoreV1ServiceForAllNamespaces:
+    expect: { resource: service }
+    paginate: { pageSize: 2, repeat: 5, resource: service }
+    unchecked: *unused
+  listCoreV1NamespacedService:
+    params: { namespace: shop }
+    expect: { resource: service, parent: shop }
+    paginate: { pageSize: 2, repeat: 5, resource: service }
+    unchecked: *unused
+  listAppsV1DeploymentForAllNamespaces:
+    expect: { resource: deployment }
+    paginate: { pageSize: 2, repeat: 5, resource: deployment }
+    unchecked: *unused
+  listAppsV1NamespacedDeployment:
+    params: { namespace: shop }
+    expect: { resource: deployment, parent: shop }
+    paginate: { pageSize: 2, repeat: 5, resource: deployment }
+    unchecked: *unused
+  listAppsV1StatefulSetForAllNamespaces:
+    expect: { resource: statefulset }
+    paginate: { pageSize: 2, repeat: 5, resource: statefulset }
+    unchecked: *unused
+  listAppsV1NamespacedStatefulSet:
+    params: { namespace: shop }
+    expect: { resource: statefulset, parent: shop }
+    paginate: { pageSize: 2, repeat: 5, resource: statefulset }
+    unchecked: *unused
+  listAppsV1DaemonSetForAllNamespaces:
+    expect: { resource: daemonset }
+    paginate: { pageSize: 2, repeat: 5, resource: daemonset }
+    unchecked: *unused
+  listAppsV1NamespacedDaemonSet:
+    params: { namespace: shop }
+    expect: { resource: daemonset, parent: shop }
+    paginate: { pageSize: 2, repeat: 5, resource: daemonset }
+    unchecked: *unused

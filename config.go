@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/compliance-framework/plugin-k8s/auth"
+	"github.com/compliance-framework/plugin-k8s/auth/token"
 )
 
 func normalizeResourceName(name string) string {
@@ -83,6 +84,10 @@ func (c *PluginConfig) Parse() (*ParsedConfig, error) {
 			}
 		case auth.ProviderKubeconfig:
 			// kubeconfig and context are optional (defaults to ~/.kube/config and current-context)
+		case auth.ProviderToken:
+			if err := token.Validate(cl); err != nil {
+				return nil, fmt.Errorf("cluster %q: %w", cl.Name, err)
+			}
 		default:
 			return nil, fmt.Errorf("cluster %q has unsupported provider %q", cl.Name, cl.Provider)
 		}

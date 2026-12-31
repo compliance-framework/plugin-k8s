@@ -1,0 +1,8 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: pods-refused
+  description: The credential may not list pods
+extends: baseline
+faults:
+  - { kind: status, op: listCoreV1PodForAllNamespaces, status: 403 }

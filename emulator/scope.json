@@ -1,0 +1,206 @@
+{
+  "apiVersion": "harness.ccf.dev/v1alpha1",
+  "kind": "EmulatorScope",
+  "plugin": "plugin-k8s",
+  "manifest": {
+    "commit": "54fc814a5aaecba01e37d9e5a14cb34f7478f031",
+    "sha256": "45ad5a0d9289d5aef8dd793428ebd38e1b5162ebaf2e1c9ec7126583b32319aa"
+  },
+  "operations": [
+    {
+      "id": "getCoreAPIVersions",
+      "spec": "api",
+      "use": "read",
+      "docs": "https://kubernetes.io/docs/reference/using-api/api-concepts/#discovery-api",
+      "pagination": "none",
+      "errors": [
+        401,
+        403
+      ]
+    },
+    {
+      "id": "getAPIVersions",
+      "spec": "groups",
+      "use": "read",
+      "docs": "https://kubernetes.io/docs/reference/using-api/api-concepts/#discovery-api",
+      "pagination": "none",
+      "errors": [
+        401,
+        403
+      ]
+    },
+    {
+      "id": "getCoreV1APIResources",
+      "spec": "core",
+      "use": "read",
+      "docs": "https://kubernetes.io/docs/reference/using-api/api-concepts/#discovery-api",
+      "pagination": "none",
+      "errors": [
+        401,
+        403
+      ]
+    },
+    {
+      "id": "getAppsV1APIResources",
+      "spec": "apps",
+      "use": "read",
+      "docs": "https://kubernetes.io/docs/reference/using-api/api-concepts/#discovery-api",
+      "pagination": "none",
+      "errors": [
+        401,
+        403
+      ]
+    },
+    {
+      "id": "listCoreV1Node",
+      "spec": "core",
+      "use": "read",
+      "docs": "https://kubernetes.io/docs/reference/kubernetes-api/cluster-resources/node-v1/",
+      "pagination": "cursor-param",
+      "errors": [
+        400,
+        401,
+        403
+      ]
+    },
+    {
+      "id": "listCoreV1Namespace",
+      "spec": "core",
+      "use": "read",
+      "docs": "https://kubernetes.io/docs/reference/kubernetes-api/cluster-resources/namespace-v1/",
+      "pagination": "cursor-param",
+      "errors": [
+        400,
+        401,
+        403
+      ]
+    },
+    {
+      "id": "listCoreV1PodForAllNamespaces",
+      "spec": "core",
+      "use": "read",
+      "docs": "https://kubernetes.io/docs/reference/kubernetes-api/workload-resources/pod-v1/",
+      "pagination": "cursor-param",
+      "errors": [
+        400,
+        401,
+        403
+      ]
+    },
+    {
+      "id": "listCoreV1NamespacedPod",
+      "spec": "core",
+      "use": "read",
+      "docs": "https://kubernetes.io/docs/reference/kubernetes-api/workload-resources/pod-v1/",
+      "pagination": "cursor-param",
+      "errors": [
+        400,
+        401,
+        403
+      ]
+    },
+    {
+      "id": "listCoreV1ServiceForAllNamespaces",
+      "spec": "core",
+      "use": "read",
+      "docs": "https://kubernetes.io/docs/reference/kubernetes-api/service-resources/service-v1/",
+      "pagination": "cursor-param",
+      "errors": [
+        400,
+        401,
+        403
+      ]
+    },
+    {
+      "id": "listCoreV1NamespacedService",
+      "spec": "core",
+      "use": "read",
+      "docs": "https://kubernetes.io/docs/reference/kubernetes-api/service-resources/service-v1/",
+      "pagination": "cursor-param",
+      "errors": [
+        400,
+        401,
+        403
+      ]
+    },
+    {
+      "id": "listAppsV1DeploymentForAllNamespaces",
+      "spec": "apps",
+      "use": "read",
+      "docs": "https://kubernetes.io/docs/reference/kubernetes-api/workload-resources/deployment-v1/",
+      "pagination": "cursor-param",
+      "errors": [
+        400,
+        401,
+        403
+      ]
+    },
+    {
+      "id": "listAppsV1NamespacedDeployment",
+      "spec": "apps",
+      "use": "read",
+      "docs": "https://kubernetes.io/docs/reference/kubernetes-api/workload-resources/deployment-v1/",
+      "pagination": "cursor-param",
+      "errors": [
+        400,
+        401,
+        403
+      ]
+    },
+    {
+      "id": "listAppsV1StatefulSetForAllNamespaces",
+      "spec": "apps",
+      "use": "read",
+      "docs": "https://kubernetes.io/docs/reference/kubernetes-api/workload-resources/stateful-set-v1/",
+      "pagination": "cursor-param",
+      "errors": [
+        400,
+        401,
+        403
+      ]
+    },
+    {
+      "id": "listAppsV1NamespacedStatefulSet",
+      "spec": "apps",
+      "use": "read",
+      "docs": "https://kubernetes.io/docs/reference/kubernetes-api/workload-resources/stateful-set-v1/",
+      "pagination": "cursor-param",
+      "errors": [
+        400,
+        401,
+        403
+      ]
+    },
+    {
+      "id": "listAppsV1DaemonSetForAllNamespaces",
+      "spec": "apps",
+      "use": "read",
+      "docs": "https://kubernetes.io/docs/reference/kubernetes-api/workload-resources/daemon-set-v1/",
+      "pagination": "cursor-param",
+      "errors": [
+        400,
+        401,
+        403
+      ]
+    },
+    {
+      "id": "listAppsV1NamespacedDaemonSet",
+      "spec": "apps",
+      "use": "read",
+      "docs": "https://kubernetes.io/docs/reference/kubernetes-api/workload-resources/daemon-set-v1/",
+      "pagination": "cursor-param",
+      "errors": [
+        400,
+        401,
+        403
+      ]
+    }
+  ],
+  "requests": {},
+  "auth": [
+    "bearer"
+  ],
+  "faults": [
+    "server-error"
+  ]
+}

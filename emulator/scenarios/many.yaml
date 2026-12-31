@@ -1,0 +1,76 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: many
+  description: More of everything, and more pods than the 500 that Kubernetes clients mostly ask for at a time
+extends: baseline
+state:
+  namespace:
+    - repeat: 30
+      object:
+        name: "more-{{n}}"
+        metadata: { name: "more-{{n}}", labels: { kubernetes.io/metadata.name: "more-{{n}}" }, uid: "00000000-0000-4000-8000-000000101{{n}}", resourceVersion: "900", creationTimestamp: "2026-01-10T09:00:00Z" }
+        spec: { finalizers: [kubernetes] }
+        status: { phase: Active }
+  node:
+    - repeat: 30
+      object:
+        name: "more-{{n}}"
+        metadata: { name: "more-{{n}}", labels: { kubernetes.io/hostname: "more-{{n}}", topology.kubernetes.io/region: eu-west-1, topology.kubernetes.io/zone: eu-west-1a }, uid: "00000000-0000-4000-8000-000000102{{n}}", resourceVersion: "900", creationTimestamp: "2026-01-10T09:00:00Z" }
+        spec: { providerID: "example:///eu-west-1a/more-{{n}}" }
+        status: { capacity: { cpu: "4", memory: 16Gi, pods: "110" }, conditions: [{ type: Ready, status: "True" }] }
+  deployment:
+    - parent: shop
+      repeat: 30
+      object:
+        name: "more-{{n}}"
+        metadata: { name: "more-{{n}}", namespace: shop, labels: { app.kubernetes.io/name: "more-{{n}}" }, uid: "00000000-0000-4000-8000-000000103{{n}}", resourceVersion: "900", creationTimestamp: "2026-01-10T09:00:00Z" }
+        spec:
+          replicas: 1
+          selector: { matchLabels: { app.kubernetes.io/name: "more-{{n}}" } }
+          template:
+            metadata: { labels: { app.kubernetes.io/name: "more-{{n}}" } }
+            spec: { containers: [{ name: app, image: "registry.example.com/more-{{n}}:1.0.0" }] }
+        status: { replicas: 1, readyReplicas: 1 }
+  statefulset:
+    - parent: shop
+      repeat: 30
+      object:
+        name: "more-{{n}}"
+        metadata: { name: "more-{{n}}", namespace: shop, labels: { app.kubernetes.io/name: "more-{{n}}" }, uid: "00000000-0000-4000-8000-000000104{{n}}", resourceVersion: "900", creationTimestamp: "2026-01-10T09:00:00Z" }
+        spec:
+          replicas: 1
+          selector: { matchLabels: { app.kubernetes.io/name: "more-{{n}}" } }
+          serviceName: "more-{{n}}"
+          template:
+            metadata: { labels: { app.kubernetes.io/name: "more-{{n}}" } }
+            spec: { containers: [{ name: app, image: "registry.example.com/more-{{n}}:1.0.0" }] }
+        status: { replicas: 1, readyReplicas: 1 }
+  daemonset:
+    - parent: shop
+      repeat: 30
+      object:
+        name: "more-{{n}}"
+        metadata: { name: "more-{{n}}", namespace: shop, labels: { app.kubernetes.io/name: "more-{{n}}" }, uid: "00000000-0000-4000-8000-000000105{{n}}", resourceVersion: "900", creationTimestamp: "2026-01-10T09:00:00Z" }
+        spec:
+          selector: { matchLabels: { app.kubernetes.io/name: "more-{{n}}" } }
+          template:
+            metadata: { labels: { app.kubernetes.io/name: "more-{{n}}" } }
+            spec: { containers: [{ name: app, image: "registry.example.com/more-{{n}}:1.0.0" }] }
+        status: { currentNumberScheduled: 1, numberMisscheduled: 0, desiredNumberScheduled: 1, numberReady: 1 }
+  pod:
+    - parent: shop
+      repeat: 600
+      object:
+        name: "more-{{n}}-1"
+        metadata: { name: "more-{{n}}-1", namespace: shop, labels: { app.kubernetes.io/name: "more-{{n}}" }, uid: "00000000-0000-4000-8000-000000106{{n}}", resourceVersion: "900", creationTimestamp: "2026-01-10T09:00:00Z" }
+        spec: { nodeName: node-a, containers: [{ name: app, image: "registry.example.com/more-{{n}}:1.0.0" }] }
+        status: { phase: Running }
+  service:
+    - parent: shop
+      repeat: 30
+      object:
+        name: "more-{{n}}"
+        metadata: { name: "more-{{n}}", namespace: shop, labels: { app.kubernetes.io/name: "more-{{n}}" }, uid: "00000000-0000-4000-8000-000000107{{n}}", resourceVersion: "900", creationTimestamp: "2026-01-10T09:00:00Z" }
+        spec: { type: ClusterIP, selector: { app.kubernetes.io/name: "more-{{n}}" }, ports: [{ port: 80, protocol: TCP }] }
+        status: { loadBalancer: {} }

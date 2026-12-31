@@ -1,0 +1,10 @@
+# How the plugin is configured to run against the emulator in emulator/.
+apiVersion: harness.ccf.dev/v1alpha1
+kind: PluginE2E
+runs:
+  - name: token
+    config:
+      clusters: '[{"name": "example", "provider": "token", "server": "${EMU_URL}", "token": "${EMU_TOKEN}"}]'
+      resources: '["nodes", "namespaces", "pods", "services", "deployments", "statefulsets", "daemonsets"]'
+      main_resources: '["deployments"]'
+      policy_input: '{"min_azs": 2, "min_regions": 1, "expected_azs": ["eu-west-1a"], "expected_regions": ["eu-west-1"]}'

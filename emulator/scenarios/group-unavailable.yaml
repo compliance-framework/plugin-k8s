@@ -1,0 +1,8 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: group-unavailable
+  description: The cluster cannot say which types the group apps has
+extends: baseline
+faults:
+  - { kind: status, op: getAppsV1APIResources, status: 403 }

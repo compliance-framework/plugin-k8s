@@ -1,0 +1,8 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: token-revoked
+  description: The token is refused
+extends: baseline
+faults:
+  - { kind: status, op: "*", status: 401 }
