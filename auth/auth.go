@@ -11,13 +11,14 @@ import (
 const (
 	ProviderEKS        = "eks"
 	ProviderKubeconfig = "kubeconfig"
+	ProviderToken      = "token"
 )
 
 // ClusterConfig describes a single Kubernetes cluster to connect to.
 // The Provider field determines which authentication method is used.
 type ClusterConfig struct {
 	Name     string `json:"name"`
-	Provider string `json:"provider,omitempty"` // "eks" (default) or "kubeconfig"
+	Provider string `json:"provider,omitempty"` // "eks" (default), "kubeconfig" or "token"
 
 	// EKS-specific fields (required when provider is "eks")
 	Region      string `json:"region,omitempty"`
@@ -27,6 +28,11 @@ type ClusterConfig struct {
 	// Kubeconfig-specific fields (used when provider is "kubeconfig")
 	Kubeconfig string `json:"kubeconfig,omitempty"` // path to kubeconfig file; empty = default
 	Context    string `json:"context,omitempty"`    // kubeconfig context; empty = current-context
+
+	// Token-specific fields (used when provider is "token"). Token is a secret: it must not reach logs, errors or evidence.
+	Server                   string `json:"server,omitempty"`                     // address of the API server
+	Token                    string `json:"token,omitempty"`                      // bearer token
+	CertificateAuthorityData string `json:"certificate_authority_data,omitempty"` // base64 of a PEM bundle; empty = the system's roots
 }
 
 // EffectiveProvider returns the provider type, defaulting to "eks".

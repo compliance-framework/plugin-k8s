@@ -1,0 +1,39 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: ConformanceCases
+operations:
+  listCoreV1Node:
+    params: { fieldSelector: metadata.name=node-a }
+    expect: { resource: node, where: { metadata.name: node-a } }
+  listCoreV1Namespace:
+    params: { fieldSelector: metadata.name=shop }
+    expect: { resource: namespace, where: { metadata.name: shop } }
+  listCoreV1PodForAllNamespaces:
+    params: { fieldSelector: metadata.name=ledger-1 }
+    expect: { resource: pod, where: { metadata.name: ledger-1 } }
+  listCoreV1NamespacedPod:
+    params: { namespace: shop, fieldSelector: metadata.name=web-1 }
+    expect: { resource: pod, parent: shop, where: { metadata.name: web-1 } }
+  listCoreV1ServiceForAllNamespaces:
+    params: { fieldSelector: metadata.name=ledger }
+    expect: { resource: service, where: { metadata.name: ledger } }
+  listCoreV1NamespacedService:
+    params: { namespace: shop, fieldSelector: metadata.name=web }
+    expect: { resource: service, parent: shop, where: { metadata.name: web } }
+  listAppsV1DeploymentForAllNamespaces:
+    params: { fieldSelector: metadata.name=ledger }
+    expect: { resource: deployment, where: { metadata.name: ledger } }
+  listAppsV1NamespacedDeployment:
+    params: { namespace: shop, fieldSelector: metadata.name=web }
+    expect: { resource: deployment, parent: shop, where: { metadata.name: web } }
+  listAppsV1StatefulSetForAllNamespaces:
+    params: { fieldSelector: metadata.name=ledger-db }
+    expect: { resource: statefulset, where: { metadata.name: ledger-db } }
+  listAppsV1NamespacedStatefulSet:
+    params: { namespace: shop, fieldSelector: metadata.name=queue-1 }
+    expect: { resource: statefulset, parent: shop, where: { metadata.name: queue-1 } }
+  listAppsV1DaemonSetForAllNamespaces:
+    params: { fieldSelector: metadata.name=audit }
+    expect: { resource: daemonset, where: { metadata.name: audit } }
+  listAppsV1NamespacedDaemonSet:
+    params: { namespace: shop, fieldSelector: metadata.name=agent-1 }
+    expect: { resource: daemonset, parent: shop, where: { metadata.name: agent-1 } }

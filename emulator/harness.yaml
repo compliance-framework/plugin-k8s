@@ -1,0 +1,74 @@
+# What the vendor documents and its specifications leave out. harness init emulator proposed this from the
+# plan and the specification: check every line against the vendor's documentation.
+apiVersion: harness.ccf.dev/v1alpha1
+kind: HarnessConfig
+
+# Which specification answers for which address. Kubernetes publishes one file for each group of its API. A cluster has the
+# host that its owner gave it.
+routes:
+  - { spec: "api", hosts: ["kubernetes.example.com"], prefix: "/api" }
+  - { spec: "core", hosts: ["kubernetes.example.com"], prefix: "/api/v1" }
+  - { spec: "groups", hosts: ["kubernetes.example.com"], prefix: "/apis" }
+  - { spec: "apps", hosts: ["kubernetes.example.com"], prefix: "/apis/apps/v1" }
+
+# The form of an error, for each specification. Kubernetes answers with a Status everywhere, but the files of /api and /apis
+# do not have that schema, so nothing judges the bodies of their errors.
+errorEnvelopes:
+  api: { none: true }
+  groups: { none: true }
+  core:
+    schema: "#/components/schemas/io.k8s.apimachinery.pkg.apis.meta.v1.Status"
+    template: { kind: Status, apiVersion: v1, metadata: {}, status: Failure, message: "{{.Message}}", code: "{{.Status}}" }
+  apps:
+    schema: "#/components/schemas/io.k8s.apimachinery.pkg.apis.meta.v1.Status"
+    template: { kind: Status, apiVersion: v1, metadata: {}, status: Failure, message: "{{.Message}}", code: "{{.Status}}" }
+
+# Headers that every answer has, and query parameters that only the prose documents: { op: ..., name: ... }.
+requiredResponseHeaders: []
+# client-go sends its own time limit with the calls for discovery.
+undeclaredParams:
+  - { op: getCoreAPIVersions, name: timeout, docs: "https://github.com/kubernetes/client-go/blob/v0.38.0/discovery/discovery_client.go" }
+  - { op: getAPIVersions, name: timeout, docs: "https://github.com/kubernetes/client-go/blob/v0.38.0/discovery/discovery_client.go" }
+  - { op: getCoreV1APIResources, name: timeout, docs: "https://github.com/kubernetes/client-go/blob/v0.38.0/discovery/discovery_client.go" }
+  - { op: getAppsV1APIResources, name: timeout, docs: "https://github.com/kubernetes/client-go/blob/v0.38.0/discovery/discovery_client.go" }
+
+# The files have these paths with a slash at the end, and client-go calls them without.
+optionalSlashes:
+  - { op: getCoreAPIVersions, docs: "https://github.com/kubernetes/client-go/blob/v0.38.0/discovery/discovery_client.go" }
+  - { op: getAPIVersions, docs: "https://github.com/kubernetes/client-go/blob/v0.38.0/discovery/discovery_client.go" }
+  - { op: getCoreV1APIResources, docs: "https://github.com/kubernetes/client-go/blob/v0.38.0/discovery/discovery_client.go" }
+  - { op: getAppsV1APIResources, docs: "https://github.com/kubernetes/client-go/blob/v0.38.0/discovery/discovery_client.go" }
+
+# What the emulator stores. The first four are what a cluster says of itself: its versions, its groups, and the types of the
+# core group and of apps.
+#
+# The key of an object has to be a field at its top, and Kubernetes has the name in metadata. So each
+# object has its name a second time, as a field of the emulator's own that no answer has. handlers/ refuses one that differs.
+# An object of a namespace has that as its parent, and its key is then NAMESPACE/NAME.
+resources:
+  - { name: versions, schema: "#/components/schemas/io.k8s.apimachinery.pkg.apis.meta.v1.APIVersions", key: [kind] }
+  - { name: group, schema: "#/components/schemas/io.k8s.apimachinery.pkg.apis.meta.v1.APIGroup", key: [name] }
+  - { name: core_type, schema: "#/components/schemas/io.k8s.apimachinery.pkg.apis.meta.v1.APIResource", key: [name] }
+  - { name: apps_type, schema: "#/components/schemas/io.k8s.apimachinery.pkg.apis.meta.v1.APIResource", key: [name] }
+  - { name: node, schema: "#/components/schemas/io.k8s.api.core.v1.Node", key: [name], own: [name] }
+  - { name: namespace, schema: "#/components/schemas/io.k8s.api.core.v1.Namespace", key: [name], own: [name] }
+  - { name: pod, schema: "#/components/schemas/io.k8s.api.core.v1.Pod", key: [name], own: [name], parent: namespace }
+  - { name: service, schema: "#/components/schemas/io.k8s.api.core.v1.Service", key: [name], own: [name], parent: namespace }
+  - { name: deployment, schema: "#/components/schemas/io.k8s.api.apps.v1.Deployment", key: [name], own: [name], parent: namespace }
+  - { name: statefulset, schema: "#/components/schemas/io.k8s.api.apps.v1.StatefulSet", key: [name], own: [name], parent: namespace }
+  - { name: daemonset, schema: "#/components/schemas/io.k8s.api.apps.v1.DaemonSet", key: [name], own: [name], parent: namespace }
+
+# What leads to the next page of a list. Without limit a list comes whole.
+pages:
+  listCoreV1Node: { cursor: continue, size: limit, next: /metadata/continue }
+  listCoreV1Namespace: { cursor: continue, size: limit, next: /metadata/continue }
+  listCoreV1PodForAllNamespaces: { cursor: continue, size: limit, next: /metadata/continue }
+  listCoreV1NamespacedPod: { cursor: continue, size: limit, next: /metadata/continue }
+  listCoreV1ServiceForAllNamespaces: { cursor: continue, size: limit, next: /metadata/continue }
+  listCoreV1NamespacedService: { cursor: continue, size: limit, next: /metadata/continue }
+  listAppsV1DeploymentForAllNamespaces: { cursor: continue, size: limit, next: /metadata/continue }
+  listAppsV1NamespacedDeployment: { cursor: continue, size: limit, next: /metadata/continue }
+  listAppsV1StatefulSetForAllNamespaces: { cursor: continue, size: limit, next: /metadata/continue }
+  listAppsV1NamespacedStatefulSet: { cursor: continue, size: limit, next: /metadata/continue }
+  listAppsV1DaemonSetForAllNamespaces: { cursor: continue, size: limit, next: /metadata/continue }
+  listAppsV1NamespacedDaemonSet: { cursor: continue, size: limit, next: /metadata/continue }

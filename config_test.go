@@ -41,6 +41,21 @@ func TestPluginConfigParse(t *testing.T) {
 		}
 	})
 
+	t.Run("duplicate cluster names", func(t *testing.T) {
+		for _, second := range []string{"prod", " prod "} {
+			cfg := &PluginConfig{
+				Clusters: `[{"name":"prod","region":"us-east-1","cluster_name":"east"},` +
+					`{"name":"dev","provider":"kubeconfig"},` +
+					`{"name":"` + second + `","region":"us-west-2","cluster_name":"west"}]`,
+				Resources: validResources,
+			}
+			_, err := cfg.Parse()
+			if err == nil || !strings.Contains(err.Error(), `duplicate name "prod"`) {
+				t.Fatalf("second name %q: expected an error naming the duplicate, got %v", second, err)
+			}
+		}
+	})
+
 	t.Run("full config with all optional fields", func(t *testing.T) {
 		cfg := &PluginConfig{
 			Clusters:         `[{"name":"prod","region":"us-east-1","cluster_name":"my-eks","role_arn":"arn:aws:iam::role/read"}]`,

@@ -278,8 +278,8 @@ func TestCollectAll(t *testing.T) {
 			{Name: "bad", Region: "us-west-2", ClusterName: "bad-eks"},
 		}
 		result, err := CollectAll(context.Background(), collector, clusters, []string{"nodes"}, nil, nil)
-		if err != nil {
-			t.Fatalf("unexpected error: %v", err)
+		if err == nil || !strings.Contains(err.Error(), `"bad"`) || strings.Contains(err.Error(), `"prod"`) {
+			t.Fatalf("expected an error that names the failed cluster only, got: %v", err)
 		}
 		if len(result) != 1 {
 			t.Fatalf("expected 1 successful cluster, got %d", len(result))
@@ -291,9 +291,9 @@ func TestCollectAll(t *testing.T) {
 		clusters := []auth.ClusterConfig{
 			{Name: "prod", Region: "us-east-1", ClusterName: "prod-eks"},
 		}
-		_, err := CollectAll(context.Background(), collector, clusters, []string{"nodes"}, nil, nil)
-		if err == nil || !strings.Contains(err.Error(), "all clusters failed") {
-			t.Fatalf("expected all-clusters-failed error, got: %v", err)
+		result, err := CollectAll(context.Background(), collector, clusters, []string{"nodes"}, nil, nil)
+		if err == nil || !strings.Contains(err.Error(), "all fail") || len(result) != 0 {
+			t.Fatalf("expected the error of the cluster and no data, got: %v and %d clusters", err, len(result))
 		}
 	})
 }

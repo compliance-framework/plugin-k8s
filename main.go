@@ -13,6 +13,7 @@ import (
 	"github.com/compliance-framework/plugin-k8s/auth"
 	"github.com/compliance-framework/plugin-k8s/auth/eks"
 	"github.com/compliance-framework/plugin-k8s/auth/kubeconfig"
+	"github.com/compliance-framework/plugin-k8s/auth/token"
 
 	policyManager "github.com/compliance-framework/agent/policy-manager"
 	"github.com/compliance-framework/agent/runner"
@@ -124,6 +125,7 @@ func (p *Plugin) Configure(req *proto.ConfigureRequest) (*proto.ConfigureRespons
 				Providers: map[string]auth.AuthProvider{
 					auth.ProviderEKS:        &eks.Provider{},
 					auth.ProviderKubeconfig: &kubeconfig.Provider{},
+					auth.ProviderToken:      &token.Provider{},
 				},
 			},
 		}
@@ -181,7 +183,7 @@ func (p *Plugin) Eval(req *proto.EvalRequest, apiHelper runner.ApiHelper) (*prot
 		return &proto.EvalResponse{Status: proto.ExecutionStatus_FAILURE}, errors.New("no policy paths provided")
 	}
 
-	clusterData, err := CollectAll(
+	clusterData, unread := CollectAll(
 		ctx,
 		p.collector,
 		p.parsedConfig.Clusters,
@@ -189,9 +191,11 @@ func (p *Plugin) Eval(req *proto.EvalRequest, apiHelper runner.ApiHelper) (*prot
 		p.parsedConfig.NamespaceInclude,
 		p.parsedConfig.NamespaceExclude,
 	)
-	if err != nil {
-		p.Logger.Error("Collection failed", "error", err)
-		return &proto.EvalResponse{Status: proto.ExecutionStatus_FAILURE}, err
+	if unread != nil {
+		p.Logger.Error("Collection failed", "error", unread)
+		if len(clusterData) == 0 {
+			return &proto.EvalResponse{Status: proto.ExecutionStatus_FAILURE}, unread
+		}
 	}
 
 	clusterByName := map[string]auth.ClusterConfig{}
@@ -217,7 +221,7 @@ func (p *Plugin) Eval(req *proto.EvalRequest, apiHelper runner.ApiHelper) (*prot
 
 	totalEvaluatorCalls := 0
 	successfulPolicyCalls := 0
-	var accumulatedErrors error
+	accumulatedErrors := unread
 	flushEvidences := func(clusterName string, evidences []*proto.Evidence) error {
 		if len(evidences) == 0 {
 			return nil
@@ -229,7 +233,7 @@ func (p *Plugin) Eval(req *proto.EvalRequest, apiHelper runner.ApiHelper) (*prot
 		return nil
 	}
 
-	fleetContext := buildFleetContext(clusterByName, clusterData)
+	fleetContext := buildFleetContext(p.parsedConfig.Clusters, clusterData)
 
 	for clusterName, cluster := range clusterData {
 		cfg, ok := clusterByName[clusterName]
@@ -288,7 +292,7 @@ func (p *Plugin) Eval(req *proto.EvalRequest, apiHelper runner.ApiHelper) (*prot
 					batch.add(evidences)
 					if len(clusterEvidences) >= evidenceBatchSize || batch.bytes >= batchMaxBytes {
 						if sendErr := flushEvidences(clusterName, clusterEvidences); sendErr != nil {
-							return &proto.EvalResponse{Status: proto.ExecutionStatus_FAILURE}, sendErr
+							return &proto.EvalResponse{Status: proto.ExecutionStatus_FAILURE}, errors.Join(accumulatedErrors, sendErr)
 						}
 						// Clear before reslicing: the backing array would otherwise keep the
 						// sent evidence, and its input JSON, reachable until overwritten.
@@ -303,15 +307,16 @@ func (p *Plugin) Eval(req *proto.EvalRequest, apiHelper runner.ApiHelper) (*prot
 
 		if len(clusterEvidences) > 0 {
 			if sendErr := flushEvidences(clusterName, clusterEvidences); sendErr != nil {
-				return &proto.EvalResponse{Status: proto.ExecutionStatus_FAILURE}, sendErr
+				return &proto.EvalResponse{Status: proto.ExecutionStatus_FAILURE}, errors.Join(accumulatedErrors, sendErr)
 			}
 		}
 	}
 
-	if totalEvaluatorCalls > 0 && successfulPolicyCalls == 0 {
-		if accumulatedErrors == nil {
-			accumulatedErrors = errors.New("policy evaluation failed for all paths")
-		}
+	if totalEvaluatorCalls > 0 && successfulPolicyCalls == 0 && accumulatedErrors == nil {
+		accumulatedErrors = errors.New("policy evaluation failed for all paths")
+	}
+	// Everything that could be read was evaluated and sent. The error has the agent report what is missing.
+	if accumulatedErrors != nil {
 		return &proto.EvalResponse{Status: proto.ExecutionStatus_FAILURE}, accumulatedErrors
 	}
 
@@ -589,26 +594,22 @@ func buildClusterContext(cluster auth.ClusterConfig, data *ClusterResources) map
 	}
 }
 
-func buildFleetContext(
-	clusterByName map[string]auth.ClusterConfig,
-	clusterData map[string]*ClusterResources,
-) map[string]interface{} {
-	clusters := make(map[string]interface{}, len(clusterData))
-
-	for clusterName, data := range clusterData {
-		cfg, ok := clusterByName[clusterName]
-		if !ok {
-			cfg = auth.ClusterConfig{Name: clusterName, Region: data.Region}
+// buildFleetContext has every configured cluster. The resources of one that could not be read are null, so that a policy can
+// tell it from a cluster that has none.
+func buildFleetContext(configured []auth.ClusterConfig, clusterData map[string]*ClusterResources) map[string]interface{} {
+	clusters := make(map[string]interface{}, len(configured))
+	for _, cluster := range configured {
+		var resources interface{}
+		if data, ok := clusterData[cluster.Name]; ok {
+			resources = data.Resources
 		}
-
-		clusterInfo := map[string]interface{}{
-			"name":     cfg.Name,
-			"region":   cfg.Region,
-			"provider": cfg.EffectiveProvider(),
-		}
-		clusters[clusterName] = map[string]interface{}{
-			"cluster":   clusterInfo,
-			"resources": data.Resources,
+		clusters[cluster.Name] = map[string]interface{}{
+			"cluster": map[string]interface{}{
+				"name":     cluster.Name,
+				"region":   cluster.Region,
+				"provider": cluster.EffectiveProvider(),
+			},
+			"resources": resources,
 		}
 	}
 
@@ -727,7 +728,7 @@ func inferProvider(clusters []auth.ClusterConfig) string {
 	switch first {
 	case auth.ProviderEKS:
 		return "aws"
-	case auth.ProviderKubeconfig:
+	case auth.ProviderKubeconfig, auth.ProviderToken:
 		return "kubernetes"
 	default:
 		return first

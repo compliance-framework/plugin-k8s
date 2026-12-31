@@ -2,7 +2,9 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"sync"
 
@@ -211,7 +213,8 @@ func toSet(items []string) map[string]bool {
 	return s
 }
 
-// CollectAll collects resources from multiple clusters concurrently.
+// CollectAll collects resources from multiple clusters concurrently. A cluster that cannot be read does not keep the others
+// from being read: it is not in the map, and the error names it.
 func CollectAll(ctx context.Context, collector ClusterCollector, clusters []auth.ClusterConfig, resources []string, nsInclude, nsExclude []string) (map[string]*ClusterResources, error) {
 	type result struct {
 		name string
@@ -240,15 +243,12 @@ func CollectAll(ctx context.Context, collector ClusterCollector, clusters []auth
 	var errs []error
 	for r := range results {
 		if r.err != nil {
-			errs = append(errs, fmt.Errorf("cluster %q: %w", r.name, r.err))
+			errs = append(errs, fmt.Errorf("cluster %q could not be read: %w", r.name, r.err))
 			continue
 		}
 		collected[r.name] = r.data
 	}
+	slices.SortFunc(errs, func(a, b error) int { return strings.Compare(a.Error(), b.Error()) })
 
-	if len(errs) > 0 && len(collected) == 0 {
-		return nil, fmt.Errorf("all clusters failed: %v", errs)
-	}
-
-	return collected, nil
+	return collected, errors.Join(errs...)
 }

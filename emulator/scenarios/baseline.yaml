@@ -1,0 +1,205 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: Scenario
+metadata:
+  name: baseline
+  description: A cluster in two zones. Every deployment has a pod in each of them
+clock: "2026-01-15T12:00:00Z"
+# Every object has its name twice: name is its key in the emulator, and metadata has the one that Kubernetes answers with.
+# parent is the namespace, which is in metadata too. The emulator refuses an object in which they differ.
+state:
+  versions:
+    - object: { kind: APIVersions, versions: [v1], serverAddressByClientCIDRs: [] }
+  group:
+    - object: { name: apps, versions: [{ groupVersion: apps/v1, version: v1 }], preferredVersion: { groupVersion: apps/v1, version: v1 } }
+  core_type:
+    - object: { name: namespaces, singularName: namespace, namespaced: false, kind: Namespace, verbs: [get, list, watch] }
+    - object: { name: namespaces/status, singularName: "", namespaced: false, kind: Namespace, verbs: [get] }
+    - object: { name: nodes, singularName: node, namespaced: false, kind: Node, verbs: [get, list, watch] }
+    - object: { name: nodes/status, singularName: "", namespaced: false, kind: Node, verbs: [get] }
+    - object: { name: pods, singularName: pod, namespaced: true, kind: Pod, verbs: [get, list, watch] }
+    - object: { name: pods/status, singularName: "", namespaced: true, kind: Pod, verbs: [get] }
+    - object: { name: services, singularName: service, namespaced: true, kind: Service, verbs: [get, list, watch] }
+    - object: { name: services/status, singularName: "", namespaced: true, kind: Service, verbs: [get] }
+  apps_type:
+    - object: { name: daemonsets, singularName: daemonset, namespaced: true, kind: DaemonSet, verbs: [get, list, watch] }
+    - object: { name: daemonsets/status, singularName: "", namespaced: true, kind: DaemonSet, verbs: [get] }
+    - object: { name: deployments, singularName: deployment, namespaced: true, kind: Deployment, verbs: [get, list, watch] }
+    - object: { name: deployments/status, singularName: "", namespaced: true, kind: Deployment, verbs: [get] }
+    - object: { name: statefulsets, singularName: statefulset, namespaced: true, kind: StatefulSet, verbs: [get, list, watch] }
+    - object: { name: statefulsets/status, singularName: "", namespaced: true, kind: StatefulSet, verbs: [get] }
+  namespace:
+    - object:
+        name: shop
+        metadata: { name: shop, labels: { kubernetes.io/metadata.name: shop }, uid: "00000000-0000-4000-8000-000000001000", resourceVersion: "900", creationTimestamp: "2026-01-10T09:00:00Z" }
+        spec: { finalizers: [kubernetes] }
+        status: { phase: Active }
+    - object:
+        name: billing
+        metadata: { name: billing, labels: { kubernetes.io/metadata.name: billing }, uid: "00000000-0000-4000-8000-000000002000", resourceVersion: "900", creationTimestamp: "2026-01-10T09:00:00Z" }
+        spec: { finalizers: [kubernetes] }
+        status: { phase: Active }
+    - repeat: 2
+      object:
+        name: "empty-{{n}}"
+        metadata: { name: "empty-{{n}}", labels: { kubernetes.io/metadata.name: "empty-{{n}}" }, uid: "00000000-0000-4000-8000-000000003{{n}}", resourceVersion: "900", creationTimestamp: "2026-01-10T09:00:00Z" }
+        spec: { finalizers: [kubernetes] }
+        status: { phase: Active }
+  node:
+    - object:
+        name: node-a
+        metadata: { name: node-a, labels: { kubernetes.io/hostname: node-a, topology.kubernetes.io/region: eu-west-1, topology.kubernetes.io/zone: eu-west-1a }, uid: "00000000-0000-4000-8000-000000004000", resourceVersion: "900", creationTimestamp: "2026-01-10T09:00:00Z" }
+        spec: { providerID: "example:///eu-west-1a/node-a" }
+        status: { capacity: { cpu: "4", memory: 16Gi, pods: "110" }, conditions: [{ type: Ready, status: "True" }] }
+    - object:
+        name: node-b
+        metadata: { name: node-b, labels: { kubernetes.io/hostname: node-b, topology.kubernetes.io/region: eu-west-1, topology.kubernetes.io/zone: eu-west-1b }, uid: "00000000-0000-4000-8000-000000005000", resourceVersion: "900", creationTimestamp: "2026-01-10T09:00:00Z" }
+        spec: { providerID: "example:///eu-west-1b/node-b" }
+        status: { capacity: { cpu: "4", memory: 16Gi, pods: "110" }, conditions: [{ type: Ready, status: "True" }] }
+    - repeat: 2
+      object:
+        name: "spare-{{n}}"
+        metadata: { name: "spare-{{n}}", labels: { kubernetes.io/hostname: "spare-{{n}}", topology.kubernetes.io/region: eu-west-1, topology.kubernetes.io/zone: eu-west-1b }, uid: "00000000-0000-4000-8000-000000006{{n}}", resourceVersion: "900", creationTimestamp: "2026-01-10T09:00:00Z" }
+        spec: { providerID: "example:///eu-west-1b/spare-{{n}}" }
+        status: { capacity: { cpu: "4", memory: 16Gi, pods: "110" }, conditions: [{ type: Ready, status: "True" }] }
+  deployment:
+    - parent: shop
+      object:
+        name: web
+        metadata: { name: web, namespace: shop, labels: { app.kubernetes.io/name: web }, uid: "00000000-0000-4000-8000-000000007000", resourceVersion: "900", creationTimestamp: "2026-01-10T09:00:00Z" }
+        spec:
+          replicas: 2
+          selector: { matchLabels: { app.kubernetes.io/name: web } }
+          template:
+            metadata: { labels: { app.kubernetes.io/name: web } }
+            spec: { containers: [{ name: app, image: "registry.example.com/web:1.0.0" }] }
+        status: { replicas: 2, readyReplicas: 2 }
+    - parent: shop
+      repeat: 2
+      object:
+        name: "worker-{{n}}"
+        metadata: { name: "worker-{{n}}", namespace: shop, labels: { app.kubernetes.io/name: "worker-{{n}}" }, uid: "00000000-0000-4000-8000-000000008{{n}}", resourceVersion: "900", creationTimestamp: "2026-01-10T09:00:00Z" }
+        spec:
+          replicas: 2
+          selector: { matchLabels: { app.kubernetes.io/name: "worker-{{n}}" } }
+          template:
+            metadata: { labels: { app.kubernetes.io/name: "worker-{{n}}" } }
+            spec: { containers: [{ name: app, image: "registry.example.com/worker-{{n}}:1.0.0" }] }
+        status: { replicas: 2, readyReplicas: 2 }
+    - parent: billing
+      object:
+        name: ledger
+        metadata: { name: ledger, namespace: billing, labels: { app.kubernetes.io/name: ledger }, uid: "00000000-0000-4000-8000-000000009000", resourceVersion: "900", creationTimestamp: "2026-01-10T09:00:00Z" }
+        spec:
+          replicas: 2
+          selector: { matchLabels: { app.kubernetes.io/name: ledger } }
+          template:
+            metadata: { labels: { app.kubernetes.io/name: ledger } }
+            spec: { containers: [{ name: app, image: "registry.example.com/ledger:1.0.0" }] }
+        status: { replicas: 2, readyReplicas: 2 }
+  statefulset:
+    - parent: shop
+      repeat: 2
+      object:
+        name: "queue-{{n}}"
+        metadata: { name: "queue-{{n}}", namespace: shop, labels: { app.kubernetes.io/name: "queue-{{n}}" }, uid: "00000000-0000-4000-8000-000000010{{n}}", resourceVersion: "900", creationTimestamp: "2026-01-10T09:00:00Z" }
+        spec:
+          replicas: 1
+          selector: { matchLabels: { app.kubernetes.io/name: "queue-{{n}}" } }
+          serviceName: "queue-{{n}}"
+          template:
+            metadata: { labels: { app.kubernetes.io/name: "queue-{{n}}" } }
+            spec: { containers: [{ name: app, image: "registry.example.com/queue-{{n}}:1.0.0" }] }
+        status: { replicas: 1, readyReplicas: 1 }
+    - parent: billing
+      object:
+        name: ledger-db
+        metadata: { name: ledger-db, namespace: billing, labels: { app.kubernetes.io/name: ledger-db }, uid: "00000000-0000-4000-8000-000000011000", resourceVersion: "900", creationTimestamp: "2026-01-10T09:00:00Z" }
+        spec:
+          replicas: 1
+          selector: { matchLabels: { app.kubernetes.io/name: ledger-db } }
+          serviceName: ledger-db
+          template:
+            metadata: { labels: { app.kubernetes.io/name: ledger-db } }
+            spec: { containers: [{ name: app, image: "registry.example.com/ledger-db:1.0.0" }] }
+        status: { replicas: 1, readyReplicas: 1 }
+  daemonset:
+    - parent: shop
+      repeat: 2
+      object:
+        name: "agent-{{n}}"
+        metadata: { name: "agent-{{n}}", namespace: shop, labels: { app.kubernetes.io/name: "agent-{{n}}" }, uid: "00000000-0000-4000-8000-000000012{{n}}", resourceVersion: "900", creationTimestamp: "2026-01-10T09:00:00Z" }
+        spec:
+          selector: { matchLabels: { app.kubernetes.io/name: "agent-{{n}}" } }
+          template:
+            metadata: { labels: { app.kubernetes.io/name: "agent-{{n}}" } }
+            spec: { containers: [{ name: app, image: "registry.example.com/agent-{{n}}:1.0.0" }] }
+        status: { currentNumberScheduled: 4, numberMisscheduled: 0, desiredNumberScheduled: 4, numberReady: 4 }
+    - parent: billing
+      object:
+        name: audit
+        metadata: { name: audit, namespace: billing, labels: { app.kubernetes.io/name: audit }, uid: "00000000-0000-4000-8000-000000013000", resourceVersion: "900", creationTimestamp: "2026-01-10T09:00:00Z" }
+        spec:
+          selector: { matchLabels: { app.kubernetes.io/name: audit } }
+          template:
+            metadata: { labels: { app.kubernetes.io/name: audit } }
+            spec: { containers: [{ name: app, image: "registry.example.com/audit:1.0.0" }] }
+        status: { currentNumberScheduled: 4, numberMisscheduled: 0, desiredNumberScheduled: 4, numberReady: 4 }
+  pod:
+    - parent: shop
+      object:
+        name: web-1
+        metadata: { name: web-1, namespace: shop, labels: { app.kubernetes.io/name: web }, uid: "00000000-0000-4000-8000-000000014000", resourceVersion: "900", creationTimestamp: "2026-01-10T09:00:00Z" }
+        spec: { nodeName: node-a, containers: [{ name: app, image: "registry.example.com/web:1.0.0" }] }
+        status: { phase: Running }
+    - parent: shop
+      object:
+        name: web-2
+        metadata: { name: web-2, namespace: shop, labels: { app.kubernetes.io/name: web }, uid: "00000000-0000-4000-8000-000000015000", resourceVersion: "900", creationTimestamp: "2026-01-10T09:00:00Z" }
+        spec: { nodeName: node-b, containers: [{ name: app, image: "registry.example.com/web:1.0.0" }] }
+        status: { phase: Running }
+    - parent: shop
+      repeat: 2
+      object:
+        name: "worker-{{n}}-a"
+        metadata: { name: "worker-{{n}}-a", namespace: shop, labels: { app.kubernetes.io/name: "worker-{{n}}" }, uid: "00000000-0000-4000-8000-000000016{{n}}", resourceVersion: "900", creationTimestamp: "2026-01-10T09:00:00Z" }
+        spec: { nodeName: node-a, containers: [{ name: app, image: "registry.example.com/worker-{{n}}:1.0.0" }] }
+        status: { phase: Running }
+    - parent: shop
+      repeat: 2
+      object:
+        name: "worker-{{n}}-b"
+        metadata: { name: "worker-{{n}}-b", namespace: shop, labels: { app.kubernetes.io/name: "worker-{{n}}" }, uid: "00000000-0000-4000-8000-000000017{{n}}", resourceVersion: "900", creationTimestamp: "2026-01-10T09:00:00Z" }
+        spec: { nodeName: node-b, containers: [{ name: app, image: "registry.example.com/worker-{{n}}:1.0.0" }] }
+        status: { phase: Running }
+    - parent: billing
+      object:
+        name: ledger-1
+        metadata: { name: ledger-1, namespace: billing, labels: { app.kubernetes.io/name: ledger }, uid: "00000000-0000-4000-8000-000000018000", resourceVersion: "900", creationTimestamp: "2026-01-10T09:00:00Z" }
+        spec: { nodeName: node-a, containers: [{ name: app, image: "registry.example.com/ledger:1.0.0" }] }
+        status: { phase: Running }
+    - parent: billing
+      object:
+        name: ledger-2
+        metadata: { name: ledger-2, namespace: billing, labels: { app.kubernetes.io/name: ledger }, uid: "00000000-0000-4000-8000-000000019000", resourceVersion: "900", creationTimestamp: "2026-01-10T09:00:00Z" }
+        spec: { nodeName: node-b, containers: [{ name: app, image: "registry.example.com/ledger:1.0.0" }] }
+        status: { phase: Running }
+  service:
+    - parent: shop
+      object:
+        name: web
+        metadata: { name: web, namespace: shop, labels: { app.kubernetes.io/name: web }, uid: "00000000-0000-4000-8000-000000020000", resourceVersion: "900", creationTimestamp: "2026-01-10T09:00:00Z" }
+        spec: { type: ClusterIP, selector: { app.kubernetes.io/name: web }, ports: [{ port: 80, protocol: TCP }] }
+        status: { loadBalancer: {} }
+    - parent: shop
+      repeat: 2
+      object:
+        name: "worker-{{n}}"
+        metadata: { name: "worker-{{n}}", namespace: shop, labels: { app.kubernetes.io/name: "worker-{{n}}" }, uid: "00000000-0000-4000-8000-000000021{{n}}", resourceVersion: "900", creationTimestamp: "2026-01-10T09:00:00Z" }
+        spec: { type: ClusterIP, selector: { app.kubernetes.io/name: "worker-{{n}}" }, ports: [{ port: 80, protocol: TCP }] }
+        status: { loadBalancer: {} }
+    - parent: billing
+      object:
+        name: ledger
+        metadata: { name: ledger, namespace: billing, labels: { app.kubernetes.io/name: ledger }, uid: "00000000-0000-4000-8000-000000022000", resourceVersion: "900", creationTimestamp: "2026-01-10T09:00:00Z" }
+        spec: { type: ClusterIP, selector: { app.kubernetes.io/name: ledger }, ports: [{ port: 80, protocol: TCP }] }
+        status: { loadBalancer: {} }

@@ -2,7 +2,7 @@
 
 A [Continuous Compliance Framework](https://compliance-framework.github.io/docs/) plugin that collects Kubernetes resources and evaluates OPA/Rego policies against them.
 
-Supports multiple authentication methods (EKS via AWS STS, kubeconfig for any cluster) and concurrent multi-cluster collection.
+Supports multiple authentication methods (EKS via AWS STS, a kubeconfig, or the address of the API server with a token) and concurrent multi-cluster collection.
 
 > **Breaking change in this release.** The plugin now implements the `RunnerV2` interface and evaluates policies **per individual resource** rather than per cluster. The Rego input schema has moved from `v1` (`input.clusters[...]`) to `v2` (`input.main` + `input.context`). Existing policies that read `input.clusters[...]` must be rewritten. Companion policy repos (`plugin-k8s-policies`, `plugin-k8s-opres-policies`) will be updated in a coordinated follow-up.
 
@@ -27,13 +27,22 @@ Each entry in `clusters` has:
 
 | Field | Required | Provider | Description |
 |---|---|---|---|
-| `name` | Yes | all | Unique display name for this cluster |
-| `provider` | No | all | `"eks"` (default) or `"kubeconfig"` |
+| `name` | Yes | all | Display name for this cluster. It must be unique: the plugin refuses a configuration in which two clusters have the same name |
+| `provider` | No | all | `"eks"` (default), `"kubeconfig"` or `"token"` |
 | `region` | Yes | eks | AWS region |
 | `cluster_name` | Yes | eks | EKS cluster name |
 | `role_arn` | No | eks | IAM role ARN to assume before authenticating |
 | `kubeconfig` | No | kubeconfig | Path to kubeconfig file (default: `~/.kube/config`) |
 | `context` | No | kubeconfig | Kubeconfig context to use (default: current-context) |
+| `server` | Yes | token | Address of the API server, such as `https://kubernetes.example.com:6443`. Use `https`: with `http` the token can be read on the way |
+| `token` | Yes | token | Bearer token, such as one of a service account. It is a secret |
+| `certificate_authority_data` | No | token | The certificate authority of the server, as base64 of its PEM (`certificate-authority-data` of a kubeconfig). Without it the system's authorities are used |
+
+## What cannot be read
+
+When one of the resource types of a cluster cannot be read, the plugin sends no evidence for that cluster and goes on with the others. The run then ends with an error that names the cluster, and the agent reports it. The run also ends with an error when a policy could not be evaluated for some of the resources.
+
+In `input.fleet.clusters` a cluster that could not be read has `"resources": null`. A policy that looks at the whole fleet has to skip then, because it cannot know what runs there.
 
 ## Subjects and evidence model
 
@@ -103,6 +112,16 @@ The agent passes its environment through to plugin processes, so set this on the
 }
 ```
 
+### Any cluster with an address and a token
+
+```json
+{
+  "clusters": "[{\"name\":\"prod\",\"provider\":\"token\",\"server\":\"https://kubernetes.example.com:6443\",\"token\":\"<token>\",\"certificate_authority_data\":\"<base64>\"}]",
+  "resources": "[\"nodes\",\"pods\",\"deployments\"]",
+  "main_resources": "[\"deployments\"]"
+}
+```
+
 ### Multi-cluster (mixed providers)
 
 ```json
@@ -152,7 +171,7 @@ Any fields from `policy_input` config are merged at the top level. Reserved keys
 | `input.subject` | object | Plugin | Normalized subject identity for the resource under evaluation (`cluster_name`, `resource_type`, `name`, `identifier`, `identity_labels`, and `namespace` for namespaced resources) |
 | `input.context.cluster` | object | Plugin | `{name, region, provider}` for the cluster this resource belongs to |
 | `input.context.resources` | object | Plugin | Map of resource type → array of Kubernetes objects (full cluster snapshot, including the main resource) |
-| `input.fleet` | object | Plugin | Multi-cluster snapshot keyed by cluster name, each with `{cluster, resources}` |
+| `input.fleet` | object | Plugin | Multi-cluster snapshot keyed by cluster name, each with `{cluster, resources}`. `resources` is null for a cluster that could not be read |
 | `input.<custom_key>` | any | `policy_input` | User-defined fields |
 
 ### Policy data
@@ -205,3 +224,7 @@ Key patterns:
 - `input.context.resources.<type>` is the full cluster snapshot; iterate with `some r in ...`.
 - `input.context.cluster` gives the cluster name/region/provider for labels and messaging.
 - Filter out the main resource from peer checks with `r.metadata.uid != input.main.metadata.uid`.
+
+## Emulator and tests
+
+`emulator/` answers the part of the Kubernetes API that the plugin reads, from made-up data. `make integration-test` runs the plugin against it, without a cluster or a real token. See [emulator/README.md](emulator/README.md).

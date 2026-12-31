@@ -540,6 +540,29 @@ func TestEvalLoopBehavior(t *testing.T) {
 		}
 	})
 
+	t.Run("a policy that fails on some resources is an error of the run", func(t *testing.T) {
+		plugin := &Plugin{
+			Logger: hclog.NewNullLogger(),
+			parsedConfig: &ParsedConfig{
+				Clusters:      []auth.ClusterConfig{{Name: "prod", Region: "us-east-1", ClusterName: "prod-eks"}},
+				Resources:     []string{"pods"},
+				MainResources: []string{"pods"},
+			},
+			collector: &fakeCollector{results: map[string]*ClusterResources{
+				"prod": {Name: "prod", Resources: map[string][]map[string]interface{}{"pods": {newPodItem("api-1", "app", "api")}}},
+			}},
+			evaluator: &fakePolicyEvaluator{failPaths: map[string]bool{"broken": true}},
+		}
+		apiHelper := &fakeAPIHelper{}
+		resp, err := plugin.Eval(&proto.EvalRequest{PolicyPaths: []string{"good", "broken"}}, apiHelper)
+		if err == nil || !strings.Contains(err.Error(), "broken") || resp.GetStatus() != proto.ExecutionStatus_FAILURE {
+			t.Fatalf("expected a failure that names the policy, got %v and %s", err, resp.GetStatus())
+		}
+		if len(apiHelper.evidence) != 1 {
+			t.Fatalf("expected the evidence of the other policy, got %d", len(apiHelper.evidence))
+		}
+	})
+
 	t.Run("preserves user provider label", func(t *testing.T) {
 		collector := &fakeCollector{
 			results: map[string]*ClusterResources{

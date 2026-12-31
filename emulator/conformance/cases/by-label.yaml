@@ -1,0 +1,39 @@
+apiVersion: harness.ccf.dev/v1alpha1
+kind: ConformanceCases
+operations:
+  listCoreV1Node:
+    params: { labelSelector: kubernetes.io/hostname=node-a }
+    expect: { resource: node, where: { metadata.name: node-a } }
+  listCoreV1Namespace:
+    params: { labelSelector: kubernetes.io/metadata.name=shop }
+    expect: { resource: namespace, where: { metadata.name: shop } }
+  listCoreV1PodForAllNamespaces:
+    params: { labelSelector: app.kubernetes.io/name=ledger }
+    expect: { resource: pod, where: { metadata.namespace: billing } }
+  listCoreV1NamespacedPod:
+    params: { namespace: shop, labelSelector: app.kubernetes.io/name=ledger }
+    expect: { resource: pod, parent: shop, empty: true }
+  listCoreV1ServiceForAllNamespaces:
+    params: { labelSelector: app.kubernetes.io/name=ledger }
+    expect: { resource: service, where: { metadata.name: ledger } }
+  listCoreV1NamespacedService:
+    params: { namespace: shop, labelSelector: app.kubernetes.io/name=web }
+    expect: { resource: service, parent: shop, where: { metadata.name: web } }
+  listAppsV1DeploymentForAllNamespaces:
+    params: { labelSelector: app.kubernetes.io/name=ledger }
+    expect: { resource: deployment, where: { metadata.name: ledger } }
+  listAppsV1NamespacedDeployment:
+    params: { namespace: shop, labelSelector: app.kubernetes.io/name=web }
+    expect: { resource: deployment, parent: shop, where: { metadata.name: web } }
+  listAppsV1StatefulSetForAllNamespaces:
+    params: { labelSelector: app.kubernetes.io/name=ledger-db }
+    expect: { resource: statefulset, where: { metadata.name: ledger-db } }
+  listAppsV1NamespacedStatefulSet:
+    params: { namespace: shop, labelSelector: app.kubernetes.io/name=queue-1 }
+    expect: { resource: statefulset, parent: shop, where: { metadata.name: queue-1 } }
+  listAppsV1DaemonSetForAllNamespaces:
+    params: { labelSelector: app.kubernetes.io/name=audit }
+    expect: { resource: daemonset, where: { metadata.name: audit } }
+  listAppsV1NamespacedDaemonSet:
+    params: { namespace: shop, labelSelector: app.kubernetes.io/name=agent-1 }
+    expect: { resource: daemonset, parent: shop, where: { metadata.name: agent-1 } }

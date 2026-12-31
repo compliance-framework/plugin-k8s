@@ -1,0 +1,108 @@
+# Written by harness spec pin. Do not edit.
+apiVersion: harness.ccf.dev/v1alpha1
+kind: SpecLock
+specs:
+  - id: api
+    format: openapi
+    version: v1.38.0
+    source:
+      url: https://raw.githubusercontent.com/kubernetes/kubernetes/bc998a1c03da86cbfa27d4904077a94ac827033f/api/openapi-spec/v3/api_openapi.json
+      upstream: https://raw.githubusercontent.com/kubernetes/kubernetes/HEAD/api/openapi-spec/v3/api_openapi.json
+      revision: bc998a1c03da86cbfa27d4904077a94ac827033f
+      sha256: c8b5ff931e265a81bce87df0e27a8d512fa056623b99b7a7d307b6ad9f9c0f8e
+      bytes: 4957
+    licence:
+      spdx: Apache-2.0
+      source: ""
+      attribution: ""
+      text:
+        url: https://raw.githubusercontent.com/kubernetes/kubernetes/bc998a1c03da86cbfa27d4904077a94ac827033f/LICENSE
+        path: spec/api.licence.txt
+        sha256: cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
+    vendored: true
+    subset:
+      path: spec/api.json
+      sha256: f4fdabfeec2d46d1c13a70efd7618356f3a42a495e21c55b3a8c16cf65954140
+    index:
+      path: spec/api.index.json
+      sha256: f6f871155c89da50138e8c76c6002f5aef9f9f7e9b997412ed675c155e1cc994
+    transforms: []
+    uncheckedPatterns: []
+  - id: apps
+    format: openapi
+    version: v1.38.0
+    source:
+      url: https://raw.githubusercontent.com/kubernetes/kubernetes/bc998a1c03da86cbfa27d4904077a94ac827033f/api/openapi-spec/v3/apis__apps__v1_openapi.json
+      upstream: https://raw.githubusercontent.com/kubernetes/kubernetes/HEAD/api/openapi-spec/v3/apis__apps__v1_openapi.json
+      revision: bc998a1c03da86cbfa27d4904077a94ac827033f
+      sha256: 5eee593af88e1a712290902258432861e27d009a7f36fc3033ac5b121d3ec55f
+      bytes: 958732
+    licence:
+      spdx: Apache-2.0
+      source: ""
+      attribution: ""
+      text:
+        url: https://raw.githubusercontent.com/kubernetes/kubernetes/bc998a1c03da86cbfa27d4904077a94ac827033f/LICENSE
+        path: spec/apps.licence.txt
+        sha256: cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
+    vendored: true
+    subset:
+      path: spec/apps.json
+      sha256: ba28a937046426dd816d4b69b9d5908c988ee2a42b9d6d0c615a0338ffc4d4ff
+    index:
+      path: spec/apps.index.json
+      sha256: 22688559ff7d98c8a207298c25051903e893eb58364d9a8ddd5a238c4b234aff
+    transforms: []
+    uncheckedPatterns: []
+  - id: core
+    format: openapi
+    version: v1.38.0
+    source:
+      url: https://raw.githubusercontent.com/kubernetes/kubernetes/bc998a1c03da86cbfa27d4904077a94ac827033f/api/openapi-spec/v3/api__v1_openapi.json
+      upstream: https://raw.githubusercontent.com/kubernetes/kubernetes/HEAD/api/openapi-spec/v3/api__v1_openapi.json
+      revision: bc998a1c03da86cbfa27d4904077a94ac827033f
+      sha256: ce6d013164ff142312b1bb1117d4671c18ce66b87be7940abcd636f4a165603c
+      bytes: 2162575
+    licence:
+      spdx: Apache-2.0
+      source: ""
+      attribution: ""
+      text:
+        url: https://raw.githubusercontent.com/kubernetes/kubernetes/bc998a1c03da86cbfa27d4904077a94ac827033f/LICENSE
+        path: spec/core.licence.txt
+        sha256: cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
+    vendored: true
+    subset:
+      path: spec/core.json
+      sha256: b678fcbe50629e619218214ceb2a2989d05c3264364417d9c9d0d7a1a51e7b51
+    index:
+      path: spec/core.index.json
+      sha256: a9fb7d918ee24fe234f9a29d5eef5dd1d533f910ef3a5827da06fa80bd70cf30
+    transforms: []
+    uncheckedPatterns: []
+  - id: groups
+    format: openapi
+    version: v1.38.0
+    source:
+      url: https://raw.githubusercontent.com/kubernetes/kubernetes/bc998a1c03da86cbfa27d4904077a94ac827033f/api/openapi-spec/v3/apis_openapi.json
+      upstream: https://raw.githubusercontent.com/kubernetes/kubernetes/HEAD/api/openapi-spec/v3/apis_openapi.json
+      revision: bc998a1c03da86cbfa27d4904077a94ac827033f
+      sha256: b3cc654411b42803e5f8b6f7299ec0f96bf19a0c21133640d4c270be6ee98792
+      bytes: 7842
+    licence:
+      spdx: Apache-2.0
+      source: ""
+      attribution: ""
+      text:
+        url: https://raw.githubusercontent.com/kubernetes/kubernetes/bc998a1c03da86cbfa27d4904077a94ac827033f/LICENSE
+        path: spec/groups.licence.txt
+        sha256: cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
+    vendored: true
+    subset:
+      path: spec/groups.json
+      sha256: 69498f11b0c70996740d4829edff06d0b009d210e3bbe8b6472d0612bfbef2c9
+    index:
+      path: spec/groups.index.json
+      sha256: 60c1deb841e8de7c5d29bb2ffdf78016921e61821ace3deffdaaa083b3a8479e
+    transforms: []
+    uncheckedPatterns: []
