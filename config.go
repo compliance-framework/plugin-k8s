@@ -70,10 +70,18 @@ func (c *PluginConfig) Parse() (*ParsedConfig, error) {
 	if len(clusters) == 0 {
 		return nil, errors.New("clusters must not be empty")
 	}
+	clusterNames := make(map[string]bool, len(clusters))
 	for i, cl := range clusters {
-		if strings.TrimSpace(cl.Name) == "" {
+		name := strings.TrimSpace(cl.Name)
+		if name == "" {
 			return nil, fmt.Errorf("cluster at index %d missing required name", i)
 		}
+		// Collected resources are keyed by cluster name, so a second cluster with
+		// the same name would replace the first.
+		if clusterNames[name] {
+			return nil, fmt.Errorf("clusters contains duplicate name %q", name)
+		}
+		clusterNames[name] = true
 		switch cl.EffectiveProvider() {
 		case auth.ProviderEKS:
 			if strings.TrimSpace(cl.Region) == "" {

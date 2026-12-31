@@ -27,7 +27,7 @@ Each entry in `clusters` has:
 
 | Field | Required | Provider | Description |
 |---|---|---|---|
-| `name` | Yes | all | Unique display name for this cluster |
+| `name` | Yes | all | Display name for this cluster. It must be unique: the plugin refuses a configuration in which two clusters have the same name |
 | `provider` | No | all | `"eks"` (default), `"kubeconfig"` or `"token"` |
 | `region` | Yes | eks | AWS region |
 | `cluster_name` | Yes | eks | EKS cluster name |
