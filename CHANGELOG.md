@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/compliance-framework/plugin-k8s/compare/v0.3.0...v0.3.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **deps:** update aws-sdk-go-v2 monorepo ([#78](https://github.com/compliance-framework/plugin-k8s/issues/78)) ([ad93a0b](https://github.com/compliance-framework/plugin-k8s/commit/ad93a0b04869e6f90f61d499b4ef6f932983f626))
+
 ## [0.3.0](https://github.com/compliance-framework/plugin-k8s/compare/v0.2.5...v0.3.0) (2026-12-31)
 
 
